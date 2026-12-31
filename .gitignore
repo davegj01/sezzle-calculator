@@ -1,0 +1,26 @@
+# Go
+/backend/bin/
+*.exe
+*.test
+*.out
+go.work
+go.work.sum
+
+# Frontend (Node, Vite, Vitest)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors, tools and operating systems
+.vscode/
+.idea/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
