@@ -72,6 +72,7 @@ sezzle-calculator/
 │   │   └── utils/
 │   ├── tests/
 │   ├── Dockerfile
+│   ├── nginx.conf
 │   ├── package.json
 │   └── vite.config.ts
 │
@@ -85,6 +86,7 @@ sezzle-calculator/
 │   ├── Dockerfile
 │   └── go.mod
 │
+├── compose.yaml
 ├── CLAUDE.md
 ├── README.md
 ├── PROMPTS.md

@@ -9,9 +9,19 @@ A full-stack calculator, built as a technical assessment for Sezzle. A React and
 - A history of the last 20 calculations, kept until the page is reloaded.
 - A responsive interface that works with a keyboard.
 
-The Docker images are not finished: see [Docker](#docker).
-
 ## Getting started
+
+### With Docker
+
+This only needs [Docker](https://docs.docker.com/get-docker/) with Compose. From the project root:
+
+```sh
+docker compose up --build
+```
+
+Then open <http://localhost:3000>. Press `Ctrl+C` to stop, and run `docker compose down` to remove the containers.
+
+### Without Docker
 
 You need:
 
@@ -150,7 +160,9 @@ sezzle-calculator/
 │   │   └── utils/             # Validation, formatting and operation labels
 │   ├── tests/
 │   ├── Dockerfile
+│   ├── nginx.conf             # Static files and API proxy in Docker
 │   └── vite.config.ts         # Build, development proxy and test settings
+├── compose.yaml               # Runs both parts with Docker
 ├── CLAUDE.md                  # Project guidelines for AI-assisted development
 ├── PROMPTS.md                 # AI prompts used
 └── README.md
@@ -168,7 +180,10 @@ React frontend  -- HTTP/JSON -->  HTTP handlers  -->  Calculation engine
 
 ### Docker
 
-Each part has a Dockerfile, but the images have not been built or tested yet. The backend image runs the API as a non-root user on port 8080. The frontend image serves the static files with nginx on port 80, but **nginx does not forward `/api` to the backend yet**, so calculations will not work from that image.
+`compose.yaml` runs one container for each part:
+
+- **Frontend:** nginx serves the production build on port 3000 and forwards `/api` to the backend, as Vite does in development.
+- **Backend:** the compiled API, running as a non-root user. It is only reachable through nginx.
 
 ## Design decisions and assumptions
 
