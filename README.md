@@ -219,6 +219,7 @@ React frontend  -- HTTP/JSON -->  HTTP handlers  -->  Calculation engine
 - **`400` or `422`:** `400` means the request is wrong (bad JSON, unknown operation). `422` means the request is valid but has no valid mathematical result.
 - **Invalid input is never guessed at**: unknown fields and `null` operands are rejected.
 - **Validation is split.** The frontend checks that each field contains a number. Mathematical rules, such as division by zero, exist only in the backend, and its error message is shown to the user.
+- **Each calculation has one operation.** Longer calculations are done step by step, continuing from the previous result. Full expressions such as `5 + 3 * 2` would need a parser with operator precedence, which is outside the scope of this assignment.
 - **Numbers are 64-bit floats**, so some decimal results carry tiny rounding differences: `0.1 + 0.2` gives `0.30000000000000004`. The API returns full precision, and the frontend rounds decimals to 15 significant digits for display.
 - **`0^0` is `1`**, following Go's `math.Pow`.
 - **Results too small to represent become `0`** rather than an error.
