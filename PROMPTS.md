@@ -45,3 +45,60 @@ After implementation:
 
 Do not proceed to the next development stage without my review.
 ```
+
+## 2. HTTP API
+
+**Outcome:** the `backend/cmd/api` server, the `backend/internal/handler` package and its HTTP tests.
+
+```markdown
+The calculator engine is implemented and its unit tests are passing. Now let's build the HTTP API on top of it.
+
+First, inspect `CLAUDE.md`, the current repository structure, and the existing calculator implementation. Reuse the existing business logic without duplicating or rewriting it.
+
+### Goal
+
+Build a functional REST API using Go's standard `net/http` package.
+
+### Requirements
+
+1. Create `backend/cmd/api/main.go` as the application entry point.
+2. Create `backend/internal/handler/` for HTTP handlers.
+3. Implement `POST /api/v1/calculate`.
+4. Accept JSON requests using the existing calculator operations and operand conventions.
+5. Return JSON responses with the calculation result.
+6. Validate malformed JSON, missing or invalid fields, unsupported operations, incorrect operand counts, and invalid mathematical operations.
+7. Return appropriate HTTP status codes and consistent JSON error responses.
+8. Handle unsupported HTTP methods and content types.
+9. Configure the HTTP server with sensible timeouts.
+10. Read the server port from an environment variable, defaulting to `8080`.
+11. Add automated HTTP tests using Go's `net/http/httptest` package.
+
+### Architecture
+
+Keep responsibilities separated:
+
+- `internal/calculator`: mathematical business logic.
+- `internal/handler`: HTTP request handling, validation and response serialization.
+- `cmd/api`: server initialization and application entry point.
+
+Avoid unnecessary abstractions, frameworks and external dependencies.
+
+### Working approach
+
+Before implementing, explain the proposed HTTP architecture and how requests will flow through the application.
+
+Then implement the API and its tests.
+
+Run:
+
+- `gofmt`
+- `go vet ./...`
+- `go test ./...`
+- `go test -cover ./...`
+
+Test the endpoint with valid requests and representative error cases.
+
+Explain the implementation, particularly how Go's `net/http`, handlers, JSON encoding/decoding and `httptest` work, comparing them with Spring Boot concepts where useful.
+
+Do not implement the frontend yet. Report the files created, tests executed and actual results.
+```
