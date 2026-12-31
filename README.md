@@ -1,20 +1,43 @@
 # Sezzle Calculator
 
-A full-stack calculator, built as a technical assessment for Sezzle. The goal is a React and TypeScript frontend that sends calculations to a Go REST API, with the backend as the only place where math is done.
+A full-stack calculator, built as a technical assessment for Sezzle. A React and TypeScript frontend sends calculations to a Go REST API, and the backend is the only place where math is done.
 
-## Status
+## Features
 
-The project is being built in stages. **The backend is working. There is no user interface yet.**
+- Seven operations: addition, subtraction, multiplication, division, exponentiation, square root and percentage.
+- Input validation and clear error messages.
+- A history of the last 20 calculations, kept until the page is reloaded.
+- A responsive interface that works with a keyboard.
 
-| Part | Status |
-|---|---|
-| Calculation engine (Go), with unit tests | Implemented |
-| REST API (Go), with HTTP tests | Implemented |
-| React frontend | Planned |
-| Backend Dockerfile | Written, but the image has not been built or tested yet |
-| Frontend Dockerfile | Written, but it cannot build until the frontend exists |
+The Docker images are not finished: see [Docker](#docker).
 
-## Implemented: calculation engine
+## Getting started
+
+You need:
+
+- [Go](https://go.dev/dl/) 1.27.5 or later
+- [Node.js](https://nodejs.org/) 24 or later, with npm
+
+Start the backend, which listens on port 8080:
+
+```sh
+cd backend
+go run ./cmd/api
+```
+
+In a second terminal, start the frontend:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Then open <http://localhost:5173>.
+
+The `PORT` environment variable changes the backend port. If you change it, update the proxy address in `frontend/vite.config.ts` to match.
+
+## Calculation engine
 
 The `backend/internal/calculator` package has one entry point:
 
@@ -43,16 +66,7 @@ It returns an error for:
 
 A successful result is always a finite number.
 
-## Implemented: REST API
-
-### Running the server
-
-```sh
-cd backend
-go run ./cmd/api
-```
-
-The server listens on port 8080. Set the `PORT` environment variable to change it.
+## REST API
 
 ### `POST /api/v1/calculate`
 
@@ -98,7 +112,7 @@ Every error has the same structure:
 
 ## Running the tests
 
-You need [Go](https://go.dev/dl/) 1.27.5 or later. There are no other dependencies.
+Backend:
 
 ```sh
 cd backend
@@ -106,9 +120,17 @@ go test ./...
 go test -cover ./...
 ```
 
-## Project structure
+Frontend:
 
-What exists today:
+```sh
+cd frontend
+npm test
+npm run test:coverage
+```
+
+`npm run build` checks the types and creates a production build in `frontend/dist`.
+
+## Project structure
 
 ```text
 sezzle-calculator/
@@ -120,8 +142,15 @@ sezzle-calculator/
 │   ├── Dockerfile
 │   └── go.mod
 ├── frontend/
-│   ├── .dockerignore
-│   └── Dockerfile
+│   ├── src/
+│   │   ├── components/        # Presentation only
+│   │   ├── hooks/             # Calculator state and actions
+│   │   ├── services/          # API communication
+│   │   ├── types/             # API and state types
+│   │   └── utils/             # Validation, formatting and operation labels
+│   ├── tests/
+│   ├── Dockerfile
+│   └── vite.config.ts         # Build, development proxy and test settings
 ├── CLAUDE.md                  # Project guidelines for AI-assisted development
 ├── PROMPTS.md                 # AI prompts used
 └── README.md
@@ -131,21 +160,22 @@ sezzle-calculator/
 
 ```text
 React frontend  -- HTTP/JSON -->  HTTP handlers  -->  Calculation engine
-   (planned)                      (implemented)         (implemented)
 ```
 
 - **Backend:** `cmd/api` starts the server, `internal/handler` validates requests and builds responses, and `internal/calculator` does the math. It uses only the Go standard library.
-- **Frontend:** React, TypeScript, Vite and Tailwind CSS, tested with Vitest and React Testing Library. API calls will live in a service layer, separate from the components.
+- **Frontend:** React, TypeScript, Vite and Tailwind CSS, tested with Vitest and React Testing Library. The `useCalculator` hook holds the state, a service calls the API, and the components only display what they receive.
+- **Connection:** the frontend calls `/api` on its own address. In development, Vite forwards those requests to the backend, so the backend needs no CORS configuration.
 
 ### Docker
 
-The backend image compiles the API and runs it as a non-root user on port 8080. The frontend image will build the static files and serve them with nginx on port 80. How the frontend reaches the API will be decided when both exist.
+Each part has a Dockerfile, but the images have not been built or tested yet. The backend image runs the API as a non-root user on port 8080. The frontend image serves the static files with nginx on port 80, but **nginx does not forward `/api` to the backend yet**, so calculations will not work from that image.
 
 ## Design decisions and assumptions
 
 - **The engine is independent of HTTP and JSON**, so it can be tested on its own and reused by any transport.
 - **`400` or `422`:** `400` means the request is wrong (bad JSON, unknown operation). `422` means the request is valid but has no valid mathematical result.
 - **Invalid input is never guessed at**: unknown fields and `null` operands are rejected.
-- **Numbers are 64-bit floats**, so some decimal results carry tiny rounding differences: `0.1 + 0.2` gives `0.30000000000000004`. The engine returns full precision.
+- **Validation is split.** The frontend checks that each field contains a number. Mathematical rules, such as division by zero, exist only in the backend, and its error message is shown to the user.
+- **Numbers are 64-bit floats**, so some decimal results carry tiny rounding differences: `0.1 + 0.2` gives `0.30000000000000004`. The API returns full precision, and the frontend rounds decimals to 15 significant digits for display.
 - **`0^0` is `1`**, following Go's `math.Pow`.
 - **Results too small to represent become `0`** rather than an error.

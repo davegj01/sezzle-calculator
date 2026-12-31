@@ -71,7 +71,9 @@ sezzle-calculator/
 │   │   ├── types/
 │   │   └── utils/
 │   ├── tests/
-│   └── package.json
+│   ├── Dockerfile
+│   ├── package.json
+│   └── vite.config.ts
 │
 ├── backend/
 │   ├── cmd/
@@ -79,10 +81,9 @@ sezzle-calculator/
 │   │       └── main.go
 │   ├── internal/
 │   │   ├── calculator/
-│   │   ├── handler/
-│   │   └── model/
-│   ├── go.mod
-│   └── go.sum
+│   │   └── handler/
+│   ├── Dockerfile
+│   └── go.mod
 │
 ├── CLAUDE.md
 ├── README.md
@@ -100,8 +101,7 @@ Separate responsibilities:
 
 - `cmd/api`: Application entry point and server initialization.
 - `internal/calculator`: Mathematical business logic.
-- `internal/handler`: HTTP handlers, request processing, and response generation.
-- `internal/model`: Request and response structures.
+- `internal/handler`: HTTP handlers, request processing, and response generation. The request and response structures live here, unexported, because nothing else uses them.
 
 Business logic must not depend on HTTP handlers or transport-specific concerns.
 

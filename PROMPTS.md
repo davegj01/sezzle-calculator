@@ -102,3 +102,57 @@ Explain the implementation, particularly how Go's `net/http`, handlers, JSON enc
 
 Do not implement the frontend yet. Report the files created, tests executed and actual results.
 ```
+
+## 3. React frontend
+
+**Outcome:** the `frontend` application, its tests and the Vite proxy to the Go API.
+
+```markdown
+Let's implement the React + TypeScript frontend and integrate it with the existing Go REST API.
+
+First, inspect the current repository, CLAUDE.md, README.md, PROMPTS.md, and the existing backend implementation.
+
+### Goal
+
+Build a complete, polished, responsive calculator interface that consumes the existing backend API.
+
+### Requirements
+
+1. Set up the frontend using React, TypeScript and Vite.
+2. Build a clean, modern calculator interface.
+3. Support all seven operations currently implemented by the backend.
+4. Allow users to enter operands and select operations intuitively.
+5. Display calculation results clearly.
+6. Display a history of previous calculations.
+7. Validate user input before submitting requests.
+8. Handle API errors and network failures gracefully.
+9. Integrate with the existing `POST /api/v1/calculate` endpoint.
+10. Configure a Vite development proxy so frontend requests reach the Go backend without requiring CORS changes.
+11. Implement unit tests for important frontend logic and components.
+
+### Architecture
+
+Separate API communication, calculator logic, UI components and application state where appropriate.
+
+Avoid unnecessary state management libraries and dependencies.
+
+Do not duplicate mathematical calculations in the frontend. The backend must remain the source of truth for calculation results.
+
+### Working approach
+
+Before implementing, explain the proposed frontend structure and how it will communicate with the Go API.
+
+Implement the frontend, tests and development configuration.
+
+Update README.md with the actual frontend setup and execution instructions.
+
+Add this prompt to PROMPTS.md as the next numbered entry.
+
+Update CLAUDE.md if the actual architecture differs from its current description.
+
+Run the frontend tests and production build. Also verify the integration with the existing backend.
+
+Explain the React and TypeScript concepts used, comparing them with Java and Spring Boot where useful.
+
+Do not modify working backend business logic unless an integration issue requires it.
+```
