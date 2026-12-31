@@ -9,7 +9,7 @@ const EMPTY_OPERANDS = ['', '']
 
 /** Holds the state of the calculator and the actions that change it. */
 export function useCalculator() {
-  const [operation, setOperation] = useState<Operation>('add')
+  const [operation, setOperation] = useState<Operation | null>(null)
   // Operands stay as text while editing, because '-' or '1.' are not numbers yet.
   const [operands, setOperands] = useState(EMPTY_OPERANDS)
   const [operandErrors, setOperandErrors] = useState<(string | undefined)[]>([])
@@ -19,27 +19,41 @@ export function useCalculator() {
   // one that was cleared, can be ignored.
   const latestRequest = useRef(0)
 
-  function dismissError() {
-    setStatus((current) => (current.type === 'error' ? { type: 'idle' } : current))
+  const operandLabels = operation ? OPERATIONS[operation].operandLabels : ['First number']
+
+  /** Removes the result or error, and ignores the response to a pending request. */
+  function resetStatus() {
+    latestRequest.current++
+    setStatus({ type: 'idle' })
   }
 
+  /** Changes the operation. After a result, it becomes the first operand. */
   function selectOperation(next: Operation) {
+    if (status.type === 'success') {
+      setOperands([String(status.calculation.result), ''])
+    }
     setOperation(next)
     setOperandErrors([])
-    dismissError()
+    resetStatus()
   }
 
+  /** Changes an operand. After a result, the first one starts a new calculation. */
   function changeOperand(index: number, text: string) {
-    setOperands((current) => current.map((value, i) => (i === index ? text : value)))
+    if (status.type === 'success' && index === 0) {
+      setOperation(null)
+      setOperands([text, ''])
+    } else {
+      setOperands((current) => current.map((value, i) => (i === index ? text : value)))
+    }
     setOperandErrors((current) => current.map((error, i) => (i === index ? undefined : error)))
-    dismissError()
+    resetStatus()
   }
 
   function clear() {
-    latestRequest.current++
+    setOperation(null)
     setOperands(EMPTY_OPERANDS)
     setOperandErrors([])
-    setStatus({ type: 'idle' })
+    resetStatus()
   }
 
   function clearHistory() {
@@ -47,7 +61,9 @@ export function useCalculator() {
   }
 
   async function submit() {
-    const parsed = operands.slice(0, OPERATIONS[operation].operandLabels.length).map(parseOperand)
+    if (!operation) return // There is nothing to calculate yet.
+
+    const parsed = operands.slice(0, operandLabels.length).map(parseOperand)
     setOperandErrors(parsed.map((operand) => (operand.ok ? undefined : operand.error)))
 
     const values = parsed.flatMap((operand) => (operand.ok ? [operand.value] : []))
@@ -76,6 +92,7 @@ export function useCalculator() {
 
   return {
     operation,
+    operandLabels,
     operands,
     operandErrors,
     status,

@@ -10,7 +10,7 @@ export function HistoryList({ history, onClear }: HistoryListProps) {
   return (
     <section
       aria-labelledby="history-heading"
-      className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6"
+      className="rounded-3xl bg-white p-5 shadow-lg shadow-stone-900/5 sm:p-6"
     >
       <div className="mb-3 flex items-center justify-between">
         <h2 id="history-heading" className="font-semibold">

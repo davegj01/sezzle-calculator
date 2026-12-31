@@ -7,7 +7,9 @@ A full-stack calculator, built as a technical assessment for Sezzle. A React and
 - Seven operations: addition, subtraction, multiplication, division, exponentiation, square root and percentage.
 - Input validation and clear error messages.
 - A history of the last 20 calculations, kept until the page is reloaded.
-- A responsive interface that works with a keyboard.
+- An on-screen keypad and full keyboard support: `+ - * / ^ %` choose an operation, `P` is power, `R` is square root, `Enter` calculates and `Esc` clears.
+- Choosing an operation after a result continues from that result.
+- A responsive interface for phones and desktops.
 
 ## Getting started
 
@@ -20,6 +22,8 @@ docker compose up --build
 ```
 
 Then open <http://localhost:3000>. Press `Ctrl+C` to stop, and run `docker compose down` to remove the containers.
+
+Start both parts with Compose, not one image at a time from Docker Desktop: Compose creates the network that connects them and publishes port 3000.
 
 ### Without Docker
 
@@ -154,7 +158,7 @@ sezzle-calculator/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/        # Presentation only
-│   │   ├── hooks/             # Calculator state and actions
+│   │   ├── hooks/             # Calculator state, keypad and keyboard input
 │   │   ├── services/          # API communication
 │   │   ├── types/             # API and state types
 │   │   └── utils/             # Validation, formatting and operation labels
@@ -175,7 +179,7 @@ React frontend  -- HTTP/JSON -->  HTTP handlers  -->  Calculation engine
 ```
 
 - **Backend:** `cmd/api` starts the server, `internal/handler` validates requests and builds responses, and `internal/calculator` does the math. It uses only the Go standard library.
-- **Frontend:** React, TypeScript, Vite and Tailwind CSS, tested with Vitest and React Testing Library. The `useCalculator` hook holds the state, a service calls the API, and the components only display what they receive.
+- **Frontend:** React, TypeScript, Vite and Tailwind CSS, tested with Vitest and React Testing Library. The `useCalculator` hook holds the state, `useCalculatorInput` connects the keypad and keyboard, a service calls the API, and the components only display what they receive.
 - **Connection:** the frontend calls `/api` on its own address. In development, Vite forwards those requests to the backend, so the backend needs no CORS configuration.
 
 ### Docker
