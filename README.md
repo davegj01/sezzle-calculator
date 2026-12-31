@@ -92,6 +92,8 @@ curl -X POST http://localhost:8080/api/v1/calculate \
   -d '{"operation": "add", "operands": [10, 20]}'
 ```
 
+With Docker, use port 3000 instead of 8080.
+
 Success (`200`):
 
 ```json
@@ -131,7 +133,6 @@ Backend:
 ```sh
 cd backend
 go test ./...
-go test -cover ./...
 ```
 
 Frontend:
@@ -139,10 +140,33 @@ Frontend:
 ```sh
 cd frontend
 npm test
-npm run test:coverage
 ```
 
 `npm run build` checks the types and creates a production build in `frontend/dist`.
+
+### Coverage report
+
+| Part | Statements covered |
+|---|---|
+| Calculation engine (`internal/calculator`) | 100% |
+| HTTP API (`internal/handler`) | 96.6% |
+| Server startup (`cmd/api`) | 0%, no automated tests |
+| Frontend | 95.2% |
+
+To generate the backend report and open it in a browser:
+
+```sh
+cd backend
+go test "-coverprofile=coverage.out" ./...
+go tool cover "-html=coverage.out"
+```
+
+To generate the frontend report, which is saved in `frontend/coverage/index.html`:
+
+```sh
+cd frontend
+npm run test:coverage
+```
 
 ## Project structure
 
@@ -167,7 +191,7 @@ sezzle-calculator/
 │   ├── nginx.conf             # Static files and API proxy in Docker
 │   └── vite.config.ts         # Build, development proxy and test settings
 ├── compose.yaml               # Runs both parts with Docker
-├── CLAUDE.md                  # Project guidelines for AI-assisted development
+├── CLAUDE.md                  # Guidelines for the AI assistant, generated with AI
 ├── PROMPTS.md                 # AI prompts used
 └── README.md
 ```

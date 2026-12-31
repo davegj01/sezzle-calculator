@@ -2,6 +2,8 @@
 
 Meaningful prompts used while building this project with Claude Code, in the order they were used.
 
+ I also used Claude Code for other parts of the project, such as the documentation and the visual design of the calculator.
+
 ## 1. Calculator engine
 
 **Outcome:** the `backend/internal/calculator` package and its unit tests.
@@ -46,7 +48,25 @@ After implementation:
 Do not proceed to the next development stage without my review.
 ```
 
-## 2. HTTP API
+## 2. Documentation and project setup
+
+**Outcome:** `.gitignore`, the first versions of `README.md` and `PROMPTS.md`, and a Dockerfile for each part.
+
+```markdown
+Review the current repository structure.
+
+The calculator business logic has already been implemented under `backend/internal/calculator/`, and its tests are passing.
+
+1. Edit an initial root-level `README.md` describing the project, its current status, and the planned architecture. Clearly distinguish implemented functionality from planned functionality.
+2. Do not create empty directories or placeholder source files.
+3. Add A DockerFile for both, Backend And FrontEnd
+
+Explain each change and why it is needed.
+
+Finally, run the relevant checks and report the actual results. Do not proceed with HTTP implementation yet.
+```
+
+## 3. HTTP API
 
 **Outcome:** the `backend/cmd/api` server, the `backend/internal/handler` package and its HTTP tests.
 
@@ -103,7 +123,7 @@ Explain the implementation, particularly how Go's `net/http`, handlers, JSON enc
 Do not implement the frontend yet. Report the files created, tests executed and actual results.
 ```
 
-## 3. React frontend
+## 4. React frontend
 
 **Outcome:** the `frontend` application, its tests and the Vite proxy to the Go API.
 
@@ -155,4 +175,12 @@ Run the frontend tests and production build. Also verify the integration with th
 Explain the React and TypeScript concepts used, comparing them with Java and Spring Boot where useful.
 
 Do not modify working backend business logic unless an integration issue requires it.
+```
+
+## 5. Visual design and keyboard input
+
+**Outcome:** improved the calculator's visual design, added physical keyboard support, and implemented an on-screen numeric keypad. The original prompts were written in Spanish.
+
+```text
+Improve the calculator's visual design to give it a cleaner, more polished appearance, similar to a traditional calculator. It should support entering numbers and operations using either the physical keyboard or an integrated on-screen numeric keypad.
 ```
